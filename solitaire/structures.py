@@ -2,48 +2,50 @@ from .exceptions import FileVideError, PileVideError
 
 
 class Pile:
-    """
-    Classe Pile classique utilisée en classe
-    """
+
     def __init__(self):
-        self.contenu = []
+        self.__contenu = []
 
     def est_vide(self):
-        return len(self.contenu) == 0
-
-    def empiler(self, valeur):
-        self.contenu.append(valeur)
-
-    def depiler(self):
-        if self.est_vide():
-            raise PileVideError("la pile est vide")
-        return self.contenu.pop()
+        return len(self.__contenu) == 0
 
     def sommet(self):
         if self.est_vide():
-            raise PileVideError("la pile est vide")
-        return self.contenu[-1]
+            raise PileVideError("La pile est vide.")
+        return self.__contenu[-1]
+
+    def taille(self):
+        return len(self.__contenu)
+
+    def empiler(self, element):
+        self.__contenu.append(element)
+
+    def depiler(self):
+        if self.est_vide():
+            raise PileVideError("La pile est vide.")
+        return self.__contenu.pop()
 
 
 class File:
-    """
-    Classe File classique utilisée en classe
-    """
+
     def __init__(self):
-        self.contenu = []
+        self.__contenu = []
 
     def est_vide(self):
-        return len(self.contenu) == 0
-
-    def enfiler(self, valeur):
-        self.contenu.append(valeur)
-
-    def defiler(self):
-        if self.est_vide():
-            raise FileVideError("la file est vide")
-        return self.contenu.pop(0)
+        return len(self.__contenu) == 0
 
     def tete(self):
         if self.est_vide():
-            raise FileVideError("la file est vide")
-        return self.contenu[0]
+            raise FileVideError("La file est vide.")
+        return self.__contenu[0]
+
+    def taille(self):
+        return len(self.__contenu)
+
+    def enfiler(self, element):
+        self.__contenu.append(element)
+
+    def defiler(self):
+        if self.est_vide():
+            raise FileVideError("La file est vide.")
+        return self.__contenu.pop(0)

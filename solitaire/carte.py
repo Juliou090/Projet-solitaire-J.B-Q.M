@@ -1,36 +1,40 @@
-from .exceptions import CarteCacheeError
+from .exceptions import CarteCacheeError, CarteInvalideError
+
+COULEURS = ("coeur", "carreau", "trefle", "pique")
+COULEURS_ROUGES = ("coeur", "carreau")
+NOMS_VALEURS = {1: "As", 11: "Valet", 12: "Dame", 13: "Roi"}
 
 
 class Carte:
+
     def __init__(self, valeur, couleur):
+        if valeur not in range(1, 14):
+            raise CarteInvalideError(f"Valeur de carte impossible : {valeur}.")
+        if couleur not in COULEURS:
+            raise CarteInvalideError(f"Couleur de carte impossible : {couleur}.")
         self.valeur = valeur
         self.couleur = couleur
-        # carte face cachee au depart
-        self.visible = False
+        self.__visible = False
 
     def est_visible(self):
-        return self.visible
+        return self.__visible
 
     def retourner(self):
-        # change l'etat ici
-        self.visible = not self.visible
+        self.__visible = not self.__visible
 
     def est_rouge(self):
-        return self.couleur == "coeur" or self.couleur == "carreau"
+        return self.couleur in COULEURS_ROUGES
 
     def nom(self):
-        if not self.visible:
-            raise CarteCacheeError("la carte est cachee")
+        if not self.__visible:
+            raise CarteCacheeError("Cette carte est face cachée.")
+        valeur = NOMS_VALEURS.get(self.valeur, str(self.valeur))
+        return f"{valeur} de {self.couleur}"
 
-        if self.valeur == 1:
-            valeur = "As"
-        elif self.valeur == 11:
-            valeur = "Valet"
-        elif self.valeur == 12:
-            valeur = "Dame"
-        elif self.valeur == 13:
-            valeur = "Roi"
-        else:
-            valeur = str(self.valeur)
+    def nom_image(self):
+        valeur = NOMS_VALEURS.get(self.valeur, str(self.valeur)).lower()
+        return f"{valeur}_{self.couleur}"
 
-        return valeur + " de " + self.couleur
+    def __repr__(self):
+        etat = "visible" if self.__visible else "cachée"
+        return f"Carte({self.valeur}, {self.couleur}, {etat})"

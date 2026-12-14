@@ -1,11 +1,30 @@
-class PileVideError(Exception):
+class SolitaireError(Exception):
     pass
 
-class FileVideError(Exception):
+
+class PileVideError(SolitaireError):
     pass
 
-class MouvementInvalideError(Exception):
+
+class FileVideError(SolitaireError):
     pass
 
-class CarteCacheeError(Exception):
+
+class MouvementInvalideError(SolitaireError):
+    pass
+
+
+class CarteCacheeError(SolitaireError):
+    pass
+
+
+class CarteInvalideError(SolitaireError):
+    pass
+
+
+class PiocheVideError(SolitaireError):
+    pass
+
+
+class AnnulationImpossibleError(SolitaireError):
     pass
