@@ -12,7 +12,6 @@ class Pile:
         return len(self.contenu) == 0
 
     def empiler(self, valeur):
-        # on ajoute sur le dessus de la pile
         self.contenu.append(valeur)
 
     def depiler(self):
@@ -40,7 +39,6 @@ class File:
         self.contenu.append(valeur)
 
     def defiler(self):
-        # on enleve toujours le premier de la file
         if self.est_vide():
             raise FileVideError("la file est vide")
         return self.contenu.pop(0)
