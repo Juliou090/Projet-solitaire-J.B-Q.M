@@ -27,6 +27,13 @@ class Colonne:
     def est_vide(self):
         return self.cachees.est_vide() and self.visibles.est_vide()
 
+    def retourner_cachee(self):
+        """Retourne la carte cachée si la partie visible est vide."""
+        if not self.visibles.est_vide() or self.cachees.est_vide():
+            return False
+        self.ajouter_visible(self.cachees.depiler())
+        return True
+
 
 class Plateau:
 
