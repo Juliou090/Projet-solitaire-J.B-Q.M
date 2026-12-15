@@ -1,6 +1,9 @@
 from solitaire.carte import Carte
 from solitaire.exceptions import (CarteCacheeError, CarteInvalideError, FileVideError,
                                   PileVideError, SolitaireError)
+from solitaire.outils import copie_file
+from solitaire.paquet import Paquet
+from solitaire.partie import Partie
 from solitaire.structures import File, Pile
 
 
@@ -58,10 +61,50 @@ def tester_carte():
     assert issubclass(CarteCacheeError, SolitaireError)
 
 
+def tester_paquet():
+    paquet = Paquet(1)
+    assert paquet.taille() == 52
+    melange = paquet.melanger()
+    assert melange.taille() == 52 and paquet.taille() == 0
+    noms = set()
+    while not melange.est_vide():
+        noms.add(melange.depiler().nom_image())
+    assert len(noms) == 52
+
+
+def tester_copie_file():
+    f = File()
+    for element in "abc":
+        f.enfiler(element)
+    copie = copie_file(f)
+    assert copie.taille() == 3 and f.taille() == 3
+    assert copie.defiler() == "a" and f.tete() == "a"
+
+
+def tester_distribution():
+    plateau = Partie(2).plateau
+    assert plateau.pioche.taille() == 24
+    assert plateau.talon.est_vide()
+    for numero in range(7):
+        colonne = plateau.colonnes[numero]
+        assert colonne.nb_cachees() == numero
+        assert colonne.nb_visibles() == 1
+        assert colonne.visibles.tete().est_visible()
+        if numero > 0:
+            assert not colonne.cachees.sommet().est_visible()
+    assert not plateau.pioche.sommet().est_visible()
+    for fondation in plateau.fondations.values():
+        assert fondation.est_vide()
+    assert not Partie(2).est_gagnee()
+
+
 def main():
     tester_pile()
     tester_file()
     tester_carte()
+    tester_paquet()
+    tester_copie_file()
+    tester_distribution()
     print("Tous les tests sont validés.")
 
 
