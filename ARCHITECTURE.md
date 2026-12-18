@@ -7,9 +7,15 @@ Légende : ✅ fait · 🟨 commencé (à compléter) · ⬜ à faire
 
 ## État actuel
 
-On peut lancer le jeu (`py main.py`), aller dans le menu, ouvrir les paramètres (vides) et lancer une partie.
-Le plateau est distribué et affiché correctement : pioche, talon, 4 fondations, 7 colonnes, avec un minuteur.
-**On ne peut encore déplacer aucune carte** : il manque les règles, les coups et les clics.
+Le jeu est **jouable du début à la fin** (`py main.py`) :
+- menu (Jouer / Paramètres / Quitter, et un petit bouton « Règles ») et paramètres (minuteur, parties faisables, cartes piochées 3 ou 1, 6 dos de cartes au choix) ;
+- on prend une carte ou une suite de cartes à la souris, elle suit la souris, et on la pose sur une colonne ou une fondation ;
+- on peut aussi redescendre la carte du dessus d'une fondation dans une colonne ;
+- clic sur la pioche = piocher 3 cartes (ou retourner le talon) ; double-clic sur une carte = l'envoyer en fondation ;
+- bouton « Annuler » (Pile de coups), bouton « ? » qui affiche les règles pendant la partie, minuteur, nombre de coups, écran de victoire ;
+- les erreurs (coup interdit, carte cachée...) s'affichent en rouge en bas de l'écran.
+
+Les mots qu'on n'a pas vus en cours sont expliqués dans **DICTIONNAIRE.md** (numéros `[D1]`, `[D2]`... dans les commentaires).
 
 ## Arborescence
 
@@ -17,33 +23,34 @@ Le plateau est distribué et affiché correctement : pioche, talon, 4 fondations
 Projet-solitaire-J.B-Q.M/
 ├── README.md                ✅ présentation du projet
 ├── ARCHITECTURE.md          ✅ ce fichier
+├── DICTIONNAIRE.md          ✅ explication de ce qu'on n'a pas vu en cours
+├── CDC_Solitaire.pdf        ✅ cahier des charges
 ├── .gitignore               ✅
 ├── main.py                  ✅ lance le jeu
-├── testeur.py               🟨 tests sans fenêtre (à compléter au fur et à mesure)
+├── testeur.py               ✅ tests sans fenêtre (py testeur.py)
 │
 ├── solitaire/               # LOGIQUE (aucun Tkinter)
 │   ├── __init__.py          ✅
 │   ├── exceptions.py        ✅ toutes les exceptions
 │   ├── structures.py        ✅ classes Pile et File du cours
 │   ├── carte.py             ✅ classe Carte
-│   ├── outils.py            🟨 fonctions sur les Files (copie faite, reste dernier, couper...)
+│   ├── outils.py            ✅ fonctions sur les Files (copie, dernier, couper...)
 │   ├── paquet.py            ✅ classe Paquet (52 cartes + mélange)
-│   ├── plateau.py           🟨 classes Colonne et Plateau (distribution faite)
-│   ├── regles.py            ⬜ vérification des déplacements
-│   ├── coups.py             ⬜ classe Coup (mémorise un coup pour l'annuler)
-│   └── partie.py            🟨 classe Partie (création faite, reste les actions)
+│   ├── plateau.py           ✅ classes Colonne et Plateau (distribution)
+│   ├── regles.py            ✅ vérification des déplacements
+│   ├── coups.py             ✅ classe Coup (mémorise un coup pour l'annuler)
+│   ├── partie.py            ✅ classe Partie (ce que l'interface appelle)
+│   └── experimental.py      🟨 solveur : la partie est-elle faisable ? (expérimental)
 │
 ├── interface/               # AFFICHAGE (Tkinter)
-
-│   ├── __init__.py          ✅
 │   ├── parametres.py        ✅ tailles, positions, couleurs, polices, chemins des images
 │   ├── composants.py        ✅ Bouton, Ecran, rectangle arrondi, texte avec ombre
-│   ├── fenetre.py           ✅ fenêtre, chargement des images, passage d'un écran à l'autre
+│   ├── fenetre.py           ✅ fenêtre, images, options, passage d'un écran à l'autre
 │   ├── menu.py              ✅ écran d'accueil + écran des paramètres
-│   └── ecran_jeu.py         🟨 plateau, bandeau, minuteur (reste les clics et les messages d'erreur)
+│   └── ecran_jeu.py         ✅ plateau, souris (glisser-déposer), messages, minuteur, victoire
 │
 └── images/
-    ├── cartes/              ✅ 52 faces + dos.png (PNG 130x181, coins arrondis)
+    ├── cartes/              ✅ 52 faces + 6 dos : dos.png, dos_bleu, dos_noir, dos_violet, dos_classique, dos_cuivre (PNG 130x181)
     └── fond_plateau.png     ✅ fond vert (1280x720)
 ```
 
@@ -54,40 +61,42 @@ Projet-solitaire-J.B-Q.M/
 | Fichier | Contenu |
 |---|---|
 | `main.py` | Une fonction `main()` qui crée la fenêtre Tkinter, la `Fenetre`, et lance `mainloop()`. Aucune variable globale. |
-| `testeur.py` | Tests avec `assert`, un groupe de tests par fonction (`tester_pile`, `tester_carte`, `tester_paquet`, `tester_distribution`...). Lancement : `py testeur.py`. |
+| `testeur.py` | Tests avec `assert`, un groupe de tests par fonction (`tester_pile`, `tester_regles`, `tester_actions`, `tester_experimental`...). Lancement : `py testeur.py`. |
 
 ### `solitaire/` : la logique
 
-| Fichier | Fait | Reste à faire |
+| Fichier | Qui | Contenu |
 |---|---|---|
-| `exceptions.py` | `SolitaireError` (mère de toutes), `PileVideError`, `FileVideError`, `MouvementInvalideError`, `CarteCacheeError`, `CarteInvalideError`, `PiocheVideError`, `AnnulationImpossibleError`. | — |
-| `structures.py` | `Pile` (`est_vide`, `sommet`, `taille`, `empiler`, `depiler`) et `File` (`est_vide`, `tete`, `taille`, `enfiler`, `defiler`). **Seulement les méthodes du cours**, liste interne privée. | — |
-| `carte.py` | `Carte(valeur, couleur)` : valeur 1 à 13, couleur `coeur/carreau/trefle/pique`, état visible **privé** changé seulement par `retourner()`. `est_visible()`, `est_rouge()`, `nom()`, `nom_image()`. | — |
-| `outils.py` | `copie_file(f)` : renvoie une copie d'une File sans l'abîmer (sert à l'affichage). | `dernier(f)`, `retirer_dernier(f)`, `couper(f, n)`, `vider_dans(source, destination)`. Nécessaires car une File ne donne accès qu'à sa tête. |
-| `paquet.py` | `Paquet` : crée les 52 cartes, `melanger()` les renvoie mélangées dans une **Pile** (mélange fait en faisant tourner une File, sans liste Python). | — |
-| `plateau.py` | `Colonne` : `cachees` (**Pile**) + `visibles` (**File**). `Plateau` : `pioche` (**Pile**), `talon` (**File**), `fondations` (une **File** par couleur), `colonnes` (7 `Colonne`), `distribuer()` (1 carte dans la 1re colonne, 2 dans la 2e... la dernière visible, le reste dans la pioche). | Retourner automatiquement la carte cachée quand les visibles d'une colonne sont vides. |
-| `regles.py` | — | Peut-on poser une carte sur une colonne (valeur juste en dessous, couleur rouge/noire opposée, Roi sur colonne vide) ? sur une fondation (même couleur, As puis 2, 3... Roi) ? Lève `MouvementInvalideError` ou `CarteCacheeError`. |
-| `coups.py` | — | `Coup` : retient d'où à où des cartes ont bougé, combien, et si une carte a été retournée, pour pouvoir le défaire. |
-| `partie.py` | `Partie` : crée et distribue le plateau, `nb_coups`, `est_gagnee()` (4 fondations de 13 cartes). | `piocher()` (3 cartes, ou retourne le talon si la pioche est vide), `deplacer(...)`, `envoyer_en_fondation(...)`, `annuler()` (avec une **Pile de coups**). |
+| `exceptions.py` | Quentin + Julien | `SolitaireError` (mère de toutes), `PileVideError`, `FileVideError`, `MouvementInvalideError`, `CarteCacheeError`, `CarteInvalideError`, `PiocheVideError`, `AnnulationImpossibleError`. |
+| `structures.py` | Quentin + Julien | `Pile` (`est_vide`, `sommet`, `taille`, `empiler`, `depiler`) et `File` (`est_vide`, `tete`, `taille`, `enfiler`, `defiler`). **Seulement les méthodes du cours**, liste interne privée. |
+| `carte.py` | Quentin + Julien | `Carte(valeur, couleur)` : état visible **privé** changé seulement par `retourner()`. `est_visible()`, `est_rouge()`, `nom()`, `nom_image()`. |
+| `outils.py` | Julien + Quentin | `copie_file`, `dernier`, `retirer_dernier`, `couper`, `vider_dans` : nécessaires car une File ne donne accès qu'à sa tête. |
+| `paquet.py` | Julien | `Paquet` : crée les 52 cartes, `melanger()` les renvoie dans une **Pile** (mélange en faisant tourner une File, sans liste). |
+| `plateau.py` | Julien + Quentin | `Colonne` (Pile `cachees` + File `visibles`, `retourner_cachee()`) et `Plateau` (pioche, talon, fondations, colonnes, `distribuer()`). |
+| `regles.py` | Quentin | `verifier_pose_colonne`, `verifier_suite`, `verifier_deplacement_colonne`, `verifier_fondation` : lèvent `MouvementInvalideError` ou `CarteCacheeError`. |
+| `coups.py` | Quentin | `Coup` : retient un coup (piocher, recycler, déplacer) pour pouvoir l'annuler. |
+| `partie.py` | Julien + Quentin | `Partie(graine, nb_pioche)` (3 cartes par défaut, 1 en mode facile) : `piocher()`, `recycler_talon()`, `deplacer()` (depuis une colonne, le talon ou une fondation), `envoyer_en_fondation()`, `annuler()` (**Pile de coups**), `est_gagnee()`. |
+| `experimental.py` | Julien | `Solveur` et `est_faisable(graine)` : cherche une suite de coups gagnante en jouant puis en annulant (retour sur trace). S'arrête après 4000 positions. |
 
 ### `interface/` : l'affichage
 
 | Fichier | Contenu |
 |---|---|
-| `parametres.py` | Constantes : taille de la fenêtre et des cartes, positions des zones, décalages des cartes empilées, couleurs, polices, chemins des images. |
-| `composants.py` | `rectangle_arrondi()`, `texte_ombre()`, classe `Bouton` (dessiné sur le Canvas, change de couleur au survol), classe `Ecran` (un Canvas avec le fond vert, que les autres écrans héritent). |
-| `fenetre.py` | Classe `Fenetre` : charge toutes les images une seule fois (en gardant une référence pour que Tkinter ne les efface pas) et passe d'un écran à l'autre (`afficher_menu`, `afficher_parametres`, `lancer_partie`, `quitter`). |
-| `menu.py` | `EcranMenu` : éventail des 4 As, titre, boutons Jouer / Paramètres / Quitter. `EcranParametres` : panneau vide avec un bouton Retour. |
-| `ecran_jeu.py` | `EcranJeu` : bandeau du haut (titre, minuteur, Nouvelle partie, Menu, Quitter), pied de page (coups, mode, cartes restantes dans la pioche), dessin de la pioche, du talon, des fondations et des colonnes. **À ajouter** : les clics (sélectionner une carte puis la destination, double-clic = fondation), le bouton « Annuler », l'animation, et attraper `SolitaireError` pour afficher le message au joueur. |
+| `parametres.py` | Constantes : taille de la fenêtre et des cartes, positions, décalages, couleurs, polices, chemins des images, liste des dos (`DOS_CARTES`), texte des règles (`TEXTE_REGLES`). |
+| `composants.py` | `rectangle_arrondi()`, `texte_ombre()`, `panneau_regles()` (utilisé dans le menu et dans le jeu), classe `Bouton` (dessiné sur le Canvas), classe `Ecran` (Canvas + fond vert, dont héritent les écrans). |
+| `fenetre.py` | `Fenetre` : charge les images, garde les options (`self.options`), change d'écran, choisit la graine de la partie (faisable si l'option est activée). |
+| `menu.py` | `EcranMenu` (accueil), `EcranRegles` et `EcranParametres` (une ligne Oui/Non par option, et le choix du dos avec deux flèches). |
+| `ecran_jeu.py` | `EcranJeu` : dessin du plateau, zones de la souris (`dans_rectangle`, `trouver_carte`, `trouver_destination`), glisser-déposer (`appuyer`, `glisser`, `relacher`), double-clic, `jouer()` qui attrape `SolitaireError` et affiche le message, Annuler, minuteur, victoire. |
 
 ## Qui utilise quoi
 
 ```
 main.py ──> interface/fenetre.py ──> menu.py, ecran_jeu.py ──> composants.py, parametres.py
                      │                         │
-                     └──> images/              └──> solitaire/partie.py ──> plateau, paquet (+ regles, coups à venir)
+                     └──> images/              └──> solitaire/partie.py ──> plateau, paquet, regles, coups
                                                                      │
                                                                      └──> carte, structures, outils, exceptions
+            interface/fenetre.py ──> solitaire/experimental.py ──> partie.py
 ```
 
 `solitaire/` n'importe jamais `interface/`.

@@ -1,3 +1,6 @@
+# Quentin : pense à mettre ici un commentaire qui explique à quoi sert ce fichier
+# (la classe Coup, qui garde un coup en mémoire pour pouvoir l'annuler).
+
 from .exceptions import AnnulationImpossibleError
 from .outils import couper, retirer_dernier, vider_dans
 
@@ -11,6 +14,7 @@ class Coup:
 
     def __init__(self, genre, nb_cartes=0, origine=None, destination=None,
                  retournee=False):
+        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
         self.genre = genre
         self.nb_cartes = nb_cartes
         self.origine = origine
@@ -29,6 +33,7 @@ class Coup:
             raise AnnulationImpossibleError("Type de coup inconnu.")
 
     def _annuler_piocher(self, plateau):
+        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
         for _ in range(self.nb_cartes):
             carte = retirer_dernier(plateau.talon)
             if carte.est_visible():
@@ -36,6 +41,7 @@ class Coup:
             plateau.pioche.empiler(carte)
 
     def _annuler_recycler(self, plateau):
+        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
         for _ in range(self.nb_cartes):
             carte = plateau.pioche.depiler()
             if not carte.est_visible():
@@ -43,6 +49,7 @@ class Coup:
             plateau.talon.enfiler(carte)
 
     def _annuler_deplacement(self, plateau):
+        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
         origine = self._zone(plateau, self.origine)
         destination = self._zone(plateau, self.destination)
 
@@ -57,6 +64,7 @@ class Coup:
         vider_dans(morceau, origine)
 
     def _zone(self, plateau, zone):
+        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
         if zone[0] == "colonne":
             return plateau.colonnes[zone[1]].visibles
         if zone[0] == "fondation":

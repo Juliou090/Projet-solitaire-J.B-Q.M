@@ -1,3 +1,7 @@
+# Dans ce fichier, il y a la classe Partie : c'est elle que l'interface appelle pour jouer.
+# J'ai fait la création de la partie et est_gagnee(), Quentin a fait toutes les actions
+# (piocher, déplacer, annuler avec la Pile de coups).
+
 from .coups import Coup
 from .exceptions import (AnnulationImpossibleError, FileVideError,
                          MouvementInvalideError, PiocheVideError)
@@ -9,14 +13,20 @@ from .structures import Pile
 
 
 class Partie:
+    """Une partie de solitaire : le plateau, le nombre de coups et la Pile des coups joués."""
 
-    def __init__(self, graine=None):
+    def __init__(self, graine=None, nb_pioche=3):
+        """On crée un plateau, on mélange un paquet et on distribue les cartes.
+        nb_pioche est le nombre de cartes piochées à chaque fois : 3 selon le cahier
+        des charges, ou 1 si le joueur choisit le mode facile dans les paramètres."""
         self.plateau = Plateau()
         self.plateau.distribuer(Paquet(graine).melanger())
         self.nb_coups = 0
         self.coups = Pile()
+        self.nb_pioche = nb_pioche
 
     def est_gagnee(self):
+        """On regarde si la partie est gagnée : les 4 fondations doivent avoir 13 cartes."""
         for fondation in self.plateau.fondations.values():
             if fondation.taille() != 13:
                 return False
@@ -30,7 +40,8 @@ class Partie:
             self.recycler_talon()
             return
         nb_cartes = 0
-        while nb_cartes < 3 and not self.plateau.pioche.est_vide():
+        # Quentin : j'ai remplacé le 3 par self.nb_pioche, pour le mode « 1 carte ».
+        while nb_cartes < self.nb_pioche and not self.plateau.pioche.est_vide():
             carte = self.plateau.pioche.depiler()
             if not carte.est_visible():
                 carte.retourner()
@@ -39,6 +50,7 @@ class Partie:
         self.enregistrer_coup(Coup("piocher", nb_cartes=nb_cartes))
 
     def recycler_talon(self):
+        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
         if not self.plateau.pioche.est_vide():
             raise MouvementInvalideError("La pioche n'est pas vide.")
         if self.plateau.talon.est_vide():
@@ -53,10 +65,15 @@ class Partie:
 
     def deplacer(self, origine, destination, nb_cartes=1):
         """Déplace des cartes vers une colonne ou une fondation."""
+        # Quentin : j'ai ajouté la fondation comme origine possible (voir plus bas).
         if nb_cartes < 1:
             raise MouvementInvalideError("Il faut déplacer au moins une carte.")
-        if origine[0] not in ("colonne", "talon"):
+        if origine[0] not in ("colonne", "talon", "fondation"):
             raise MouvementInvalideError("Origine interdite.")
+        # J'ai ajouté le cas de la fondation : on peut redescendre la carte du dessus
+        # d'une fondation dans une colonne (une seule carte, et seulement vers une colonne).
+        if origine[0] == "fondation" and (nb_cartes != 1 or destination[0] != "colonne"):
+            raise MouvementInvalideError("Une carte de fondation ne peut aller que dans une colonne.")
         if destination[0] not in ("colonne", "fondation"):
             raise MouvementInvalideError("Destination interdite.")
         if origine == destination:
@@ -71,7 +88,7 @@ class Partie:
             raise MouvementInvalideError("Pas assez de cartes à déplacer.")
 
         essai = couper(copie_file(source), nb_cartes)
-        dessus = None if cible.est_vide() else dernier(cible)
+        dessus = None if cible.est_vide() else dernier(cible)  # voir DICTIONNAIRE [D14]
         if destination[0] == "colonne":
             verifier_deplacement_colonne(essai, dessus)
         else:
@@ -103,6 +120,7 @@ class Partie:
         self.nb_coups = self.nb_coups - 1
 
     def _file_zone(self, zone):
+        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
         if zone[0] == "colonne":
             return self.plateau.colonnes[zone[1]].visibles
         if zone[0] == "fondation":

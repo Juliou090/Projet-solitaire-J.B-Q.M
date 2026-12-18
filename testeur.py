@@ -1,4 +1,9 @@
+# Dans ce fichier, on teste toute la logique du jeu SANS fenêtre, comme le demande
+# le cahier des charges. Chaque fonction tester_... vérifie une partie du code avec assert.
+# Pour lancer les tests : py testeur.py
+
 from solitaire.carte import Carte
+from solitaire.experimental import Solveur, est_faisable
 from solitaire.exceptions import (AnnulationImpossibleError, CarteCacheeError,
                                   CarteInvalideError, FileVideError,
                                   MouvementInvalideError, PiocheVideError,
@@ -13,6 +18,8 @@ from solitaire.structures import File, Pile
 
 
 def doit_lever(exception, fonction, *arguments):
+    """On vérifie que la fonction lève bien l'exception attendue.
+    *arguments récupère tous les arguments à passer à la fonction (voir DICTIONNAIRE [D15])."""
     try:
         fonction(*arguments)
     except exception:
@@ -21,18 +28,21 @@ def doit_lever(exception, fonction, *arguments):
 
 
 def carte_visible(valeur, couleur):
+    # Quentin : pense à mettre une docstring ici pour expliquer ce que fait cette fonction.
     carte = Carte(valeur, couleur)
     carte.retourner()
     return carte
 
 
 def partie_vide():
+    # Quentin : pense à mettre une docstring ici pour expliquer ce que fait cette fonction.
     partie = Partie(1)
     partie.plateau = Plateau()
     return partie
 
 
 def tester_pile():
+    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
     p = Pile()
     assert p.est_vide() and p.taille() == 0
     p.empiler("a")
@@ -48,6 +58,7 @@ def tester_pile():
 
 
 def tester_file():
+    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
     f = File()
     assert f.est_vide() and f.taille() == 0
     f.enfiler("a")
@@ -63,6 +74,7 @@ def tester_file():
 
 
 def tester_carte():
+    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
     c = Carte(13, "pique")
     assert not c.est_visible()
     doit_lever(CarteCacheeError, c.nom)
@@ -79,6 +91,7 @@ def tester_carte():
 
 
 def tester_regles():
+    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
     as_coeur = carte_visible(1, "coeur")
     huit_pique = carte_visible(8, "pique")
     sept_coeur = carte_visible(7, "coeur")
@@ -105,6 +118,7 @@ def tester_regles():
 
 
 def tester_paquet():
+    """On vérifie que le paquet a 52 cartes toutes différentes après le mélange."""
     paquet = Paquet(1)
     assert paquet.taille() == 52
     melange = paquet.melanger()
@@ -116,6 +130,7 @@ def tester_paquet():
 
 
 def tester_copie_file():
+    """On vérifie que copie_file copie bien une File sans l'abîmer."""
     f = File()
     for element in "abc":
         f.enfiler(element)
@@ -125,6 +140,7 @@ def tester_copie_file():
 
 
 def tester_distribution():
+    """On vérifie la distribution : 24 cartes en pioche, n cartes dans la colonne n, seule la dernière visible."""
     plateau = Partie(2).plateau
     assert plateau.pioche.taille() == 24
     assert plateau.talon.est_vide()
@@ -142,6 +158,7 @@ def tester_distribution():
 
 
 def tester_actions():
+    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
     partie = Partie(1)
     doit_lever(AnnulationImpossibleError, partie.annuler)
     partie.piocher()
@@ -196,7 +213,48 @@ def tester_actions():
     doit_lever(PiocheVideError, partie_vide().piocher)
 
 
+def tester_fondation_vers_colonne():
+    """On vérifie qu'on peut redescendre une carte de fondation dans une colonne, et l'annuler."""
+    partie = partie_vide()
+    fondation = partie.plateau.fondations["coeur"]
+    fondation.enfiler(carte_visible(1, "coeur"))
+    fondation.enfiler(carte_visible(2, "coeur"))
+    partie.plateau.colonnes[0].ajouter_visible(Carte(3, "pique"))
+    partie.deplacer(("fondation", "coeur"), ("colonne", 0), 1)
+    assert fondation.taille() == 1
+    assert partie.plateau.colonnes[0].nb_visibles() == 2
+    partie.annuler()
+    assert fondation.taille() == 2
+    assert partie.plateau.colonnes[0].nb_visibles() == 1
+    doit_lever(MouvementInvalideError, partie.deplacer, ("fondation", "coeur"), ("colonne", 1), 1)
+    doit_lever(MouvementInvalideError, partie.deplacer, ("fondation", "coeur"), ("fondation", "pique"), 1)
+    doit_lever(MouvementInvalideError, partie.deplacer, ("fondation", "coeur"), ("colonne", 0), 2)
+
+
+def tester_pioche_une_carte():
+    """On vérifie le mode « 1 carte » : chaque pioche ne sort qu'une carte, et on peut l'annuler."""
+    partie = Partie(1, 1)
+    partie.piocher()
+    assert partie.plateau.pioche.taille() == 23
+    assert partie.plateau.talon.taille() == 1
+    partie.annuler()
+    assert partie.plateau.pioche.taille() == 24
+    assert partie.plateau.talon.est_vide()
+
+
+def tester_experimental():
+    """On vérifie que le solveur trouve une partie faisable et remet la partie comme avant."""
+    partie = Partie(1)
+    solveur = Solveur(partie)
+    avant = solveur.etat()
+    assert solveur.chercher()
+    assert solveur.etat() == avant
+    assert partie.coups.est_vide()
+    assert est_faisable(1)
+
+
 def main():
+    """On lance tous les tests les uns après les autres."""
     tester_pile()
     tester_file()
     tester_carte()
@@ -205,6 +263,9 @@ def main():
     tester_copie_file()
     tester_distribution()
     tester_actions()
+    tester_fondation_vers_colonne()
+    tester_pioche_une_carte()
+    tester_experimental()
     print("Tous les tests sont validés.")
 
 
