@@ -2,13 +2,13 @@
 # le cahier des charges. Chaque fonction tester_... vérifie une partie du code avec assert.
 # Pour lancer les tests : py testeur.py
 
-from solitaire.carte import Carte
+from solitaire.carte import COULEURS, Carte
 from solitaire.experimental import Solveur, est_faisable
 from solitaire.exceptions import (AnnulationImpossibleError, CarteCacheeError,
                                   CarteInvalideError, FileVideError,
                                   MouvementInvalideError, PiocheVideError,
                                   PileVideError, SolitaireError)
-from solitaire.outils import copie_file
+from solitaire.outils import copie_file, couper, dernier, retirer_dernier, vider_dans
 from solitaire.paquet import Paquet
 from solitaire.partie import Partie
 from solitaire.plateau import Plateau
@@ -28,21 +28,21 @@ def doit_lever(exception, fonction, *arguments):
 
 
 def carte_visible(valeur, couleur):
-    # Quentin : pense à mettre une docstring ici pour expliquer ce que fait cette fonction.
+    """On crée une carte et on la retourne pour qu'elle soit visible."""
     carte = Carte(valeur, couleur)
     carte.retourner()
     return carte
 
 
 def partie_vide():
-    # Quentin : pense à mettre une docstring ici pour expliquer ce que fait cette fonction.
+    """On crée une partie sans carte sur le plateau, pour les tests."""
     partie = Partie(1)
     partie.plateau = Plateau()
     return partie
 
 
 def tester_pile():
-    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
+    """On vérifie le fonctionnement de la Pile et ses exceptions."""
     p = Pile()
     assert p.est_vide() and p.taille() == 0
     p.empiler("a")
@@ -58,7 +58,7 @@ def tester_pile():
 
 
 def tester_file():
-    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
+    """On vérifie le fonctionnement de la File et ses exceptions."""
     f = File()
     assert f.est_vide() and f.taille() == 0
     f.enfiler("a")
@@ -74,7 +74,7 @@ def tester_file():
 
 
 def tester_carte():
-    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
+    """On vérifie le fonctionnement de Carte : état privé, nom, couleur et erreurs."""
     c = Carte(13, "pique")
     assert not c.est_visible()
     doit_lever(CarteCacheeError, c.nom)
@@ -91,7 +91,7 @@ def tester_carte():
 
 
 def tester_regles():
-    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
+    """On vérifie les règles de pose sur les colonnes et les fondations."""
     as_coeur = carte_visible(1, "coeur")
     huit_pique = carte_visible(8, "pique")
     sept_coeur = carte_visible(7, "coeur")
@@ -158,7 +158,7 @@ def tester_distribution():
 
 
 def tester_actions():
-    # Quentin : pense à mettre une docstring ici pour expliquer ce que teste cette fonction.
+    """On vérifie piocher, recycler, déplacer et annuler."""
     partie = Partie(1)
     doit_lever(AnnulationImpossibleError, partie.annuler)
     partie.piocher()
@@ -242,6 +242,68 @@ def tester_pioche_une_carte():
     assert partie.plateau.talon.est_vide()
 
 
+def tester_outils():
+    """On vérifie les fonctions qui travaillent sur une File."""
+    f = File()
+    for element in (1, 2, 3):
+        f.enfiler(element)
+    assert dernier(f) == 3
+    assert f.taille() == 3 and f.tete() == 1
+    assert retirer_dernier(f) == 3
+    assert f.taille() == 2 and f.tete() == 1
+    morceau = couper(f, 1)
+    assert morceau.taille() == 1 and morceau.tete() == 2
+    assert f.taille() == 1 and f.tete() == 1
+    destination = File()
+    vider_dans(morceau, destination)
+    assert morceau.est_vide() and destination.tete() == 2
+    doit_lever(FileVideError, dernier, File())
+
+
+def tester_victoire_et_fin_automatique():
+    """On vérifie qu'une partie est gagnée avec les 4 fondations pleines
+    et que la fin automatique envoie les cartes possibles en fondation."""
+    partie = partie_vide()
+    for couleur in COULEURS:
+        for valeur in range(1, 14):
+            partie.plateau.fondations[couleur].enfiler(carte_visible(valeur, couleur))
+    assert partie.est_gagnee()
+
+    partie = partie_vide()
+    partie.plateau.fondations["coeur"].enfiler(carte_visible(1, "coeur"))
+    partie.plateau.colonnes[0].ajouter_visible(carte_visible(2, "coeur"))
+    partie.plateau.talon.enfiler(carte_visible(3, "coeur"))
+    assert partie.toutes_cartes_visibles()
+    assert partie.fin_automatique() == 2
+    assert partie.plateau.fondations["coeur"].taille() == 3
+    assert partie.plateau.colonnes[0].est_vide() and partie.plateau.talon.est_vide()
+
+
+def tester_deplacement_refuse():
+    """On vérifie qu'un déplacement interdit ne modifie pas le plateau."""
+    partie = partie_vide()
+    source = partie.plateau.colonnes[0]
+    source.ajouter_visible(carte_visible(5, "coeur"))
+    destination = partie.plateau.colonnes[1]
+    destination.ajouter_visible(carte_visible(8, "pique"))
+    doit_lever(MouvementInvalideError, partie.deplacer, ("colonne", 0), ("colonne", 1), 1)
+    assert source.nb_visibles() == 1 and destination.nb_visibles() == 1
+    assert source.visibles.tete().valeur == 5 and destination.visibles.tete().valeur == 8
+    assert partie.nb_coups == 0 and partie.coups.est_vide()
+
+
+def tester_plusieurs_annulations():
+    """On vérifie qu'on peut annuler plusieurs coups d'affilée."""
+    partie = Partie(1)
+    for _ in range(3):
+        partie.piocher()
+    for _ in range(3):
+        partie.annuler()
+    assert partie.nb_coups == 0
+    assert partie.plateau.pioche.taille() == 24
+    assert partie.plateau.talon.est_vide()
+
+
 def tester_experimental():
     """On vérifie que le solveur trouve une partie faisable et remet la partie comme avant."""
     partie = Partie(1)
@@ -265,6 +327,10 @@ def main():
     tester_actions()
     tester_fondation_vers_colonne()
     tester_pioche_une_carte()
+    tester_outils()
+    tester_victoire_et_fin_automatique()
+    tester_deplacement_refuse()
+    tester_plusieurs_annulations()
     tester_experimental()
     print("Tous les tests sont validés.")
 

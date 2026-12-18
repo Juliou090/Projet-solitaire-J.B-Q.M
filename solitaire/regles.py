@@ -1,18 +1,19 @@
-# Quentin : pense à mettre ici un commentaire qui explique à quoi sert ce fichier
-# (les règles du jeu : ce qu'on a le droit de poser sur une colonne ou une fondation).
+# Dans ce fichier, on range les fonctions qui vérifient les règles du jeu :
+# ce qu'on a le droit de poser sur une colonne ou sur une fondation.
 
 from .exceptions import CarteCacheeError, MouvementInvalideError
 from .outils import copie_file
 
 
 def verifier_visible(carte):
-    # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+    """On vérifie que la carte est visible, sinon on lève CarteCacheeError."""
     if not carte.est_visible():
         raise CarteCacheeError("Cette carte est face cachée.")
 
 
 def verifier_suite(cartes):
-    # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+    """On vérifie que les cartes d'une File forment une suite qui descend de 1
+    en alternant les couleurs. On lève MouvementInvalideError sinon."""
     if cartes.est_vide():
         raise MouvementInvalideError("Il n'y a aucune carte à déplacer.")
     copie = copie_file(cartes)
@@ -29,10 +30,11 @@ def verifier_suite(cartes):
 
 
 def verifier_pose_colonne(carte, carte_dessus=None):
-    # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+    """On vérifie qu'une carte peut être posée sur une colonne.
+    Si la colonne est vide, seul un Roi est accepté."""
     verifier_visible(carte)
     if carte_dessus is None:
-        if carte.valeur != 13 :
+        if carte.valeur != 13:
             raise MouvementInvalideError("Seul un Roi peut aller sur une colonne vide.")
         return
     verifier_visible(carte_dessus)
@@ -42,14 +44,14 @@ def verifier_pose_colonne(carte, carte_dessus=None):
 
 
 def verifier_deplacement_colonne(cartes, carte_dessus=None):
-    # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+    """On vérifie qu'une suite de cartes peut être déplacée vers une colonne."""
     verifier_suite(cartes)
     # car la tete de la File est la carte du bas
     verifier_pose_colonne(cartes.tete(), carte_dessus)
 
 
 def verifier_fondation(carte, couleur_fondation, carte_dessus=None):
-    # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+    """On vérifie qu'une carte peut être posée sur une fondation de la couleur donnée."""
     verifier_visible(carte)
     if carte.couleur != couleur_fondation:
         raise MouvementInvalideError("Cette carte n'est pas de la couleur de la fondation.")

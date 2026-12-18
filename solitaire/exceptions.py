@@ -1,7 +1,6 @@
-# Quentin : pense à mettre ici un commentaire qui explique à quoi sert ce fichier
-# (toutes nos exceptions, demandées par le cahier des charges).
-# J'ai ajouté SolitaireError : toutes les autres en héritent, donc l'interface n'a
-# qu'une seule exception à attraper pour afficher n'importe quelle erreur au joueur.
+# Dans ce fichier, on range toutes les exceptions du jeu, demandées par le cahier des charges.
+# Toutes les autres héritent de SolitaireError : l'interface n'a donc qu'une seule
+# exception à attraper pour afficher n'importe quelle erreur au joueur.
 
 
 class SolitaireError(Exception):
@@ -10,22 +9,22 @@ class SolitaireError(Exception):
 
 
 class PileVideError(SolitaireError):
-    # Quentin : pense à mettre une docstring ici (quand cette erreur est levée).
+    """On lève cette erreur quand on veut lire ou retirer un élément d'une Pile vide."""
     pass
 
 
 class FileVideError(SolitaireError):
-    # Quentin : pense à mettre une docstring ici (quand cette erreur est levée).
+    """On lève cette erreur quand on veut lire ou retirer un élément d'une File vide."""
     pass
 
 
 class MouvementInvalideError(SolitaireError):
-    # Quentin : pense à mettre une docstring ici (quand cette erreur est levée).
+    """On lève cette erreur quand un déplacement ne respecte pas les règles du jeu."""
     pass
 
 
 class CarteCacheeError(SolitaireError):
-    # Quentin : pense à mettre une docstring ici (quand cette erreur est levée).
+    """On lève cette erreur quand on essaie de jouer une carte face cachée."""
     pass
 
 

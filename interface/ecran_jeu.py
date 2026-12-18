@@ -5,6 +5,7 @@
 
 from solitaire.carte import COULEURS
 from solitaire.exceptions import CarteCacheeError, SolitaireError
+from solitaire.experimental import coup_conseille
 from solitaire.outils import copie_file, couper, dernier, retirer_dernier
 
 from .composants import Bouton, Ecran, panneau_regles, rectangle_arrondi, texte_ombre
@@ -76,11 +77,13 @@ class EcranJeu(Ecran):
         milieu = HAUTEUR_BANDEAU // 2
         texte_ombre(self.canvas, 28, milieu, "♠ SOLITAIRE ♥", POLICE_BANDEAU, COULEUR_LISERE, 2, anchor="w")
         Bouton(self.canvas, 385, milieu, 120, 36, "↶ Annuler", self.annuler, police=POLICE_PETIT_BOUTON)
-        Bouton(self.canvas, 480, milieu, 40, 36, "?", self.ouvrir_regles, police=POLICE_PETIT_BOUTON)
+        Bouton(self.canvas, 470, milieu, 40, 36, "?", self.ouvrir_regles, police=POLICE_PETIT_BOUTON)
+        Bouton(self.canvas, 555, milieu, 100, 36, "Indice", self.demander_indice, police=POLICE_PETIT_BOUTON)
         if self.fenetre.options["minuteur"]:
-            rectangle_arrondi(self.canvas, LARGEUR // 2 - 75, milieu - 19, LARGEUR // 2 + 75, milieu + 19, 12,
+            centre_minuteur = LARGEUR // 2 + 60
+            rectangle_arrondi(self.canvas, centre_minuteur - 75, milieu - 19, centre_minuteur + 75, milieu + 19, 12,
                               fill=COULEUR_FOND_MINUTEUR, outline=COULEUR_LISERE, width=2)
-            self.texte_minuteur = self.canvas.create_text(LARGEUR // 2, milieu, text="⏱ 00:00",
+            self.texte_minuteur = self.canvas.create_text(centre_minuteur, milieu, text="⏱ 00:00",
                                                           font=POLICE_MINUTEUR, fill=COULEUR_TEXTE)
         Bouton(self.canvas, LARGEUR - 400, milieu, 170, 36, "Nouvelle partie",
                self.fenetre.lancer_partie, police=POLICE_PETIT_BOUTON)
@@ -110,10 +113,10 @@ class EcranJeu(Ecran):
         nombre = self.partie.plateau.pioche.taille()
         self.canvas.itemconfigure(self.texte_pioche, text=f"Pioche : {nombre} cartes (par {self.partie.nb_pioche})")
 
-    def afficher_message(self, texte):
-        """On affiche un message d'erreur en rouge dans le pied de page, pendant quelques secondes.
-        C'est ici que le joueur voit les exceptions, comme le demande le cahier des charges."""
-        self.canvas.itemconfigure(self.texte_message, text=texte, fill=COULEUR_ERREUR)
+    def afficher_message(self, texte, couleur=COULEUR_ERREUR):
+        """On affiche un message dans le pied de page, pendant quelques secondes.
+        Par défaut c'est un message d'erreur en rouge ; le bouton Indice s'en sert aussi."""
+        self.canvas.itemconfigure(self.texte_message, text=texte, fill=couleur)
         if self.minuteur_message is not None:
             self.canvas.after_cancel(self.minuteur_message)
         self.minuteur_message = self.canvas.after(DUREE_MESSAGE, self.effacer_message)
@@ -278,6 +281,8 @@ class EcranJeu(Ecran):
     def trouver_destination(self, x, y):
         """On cherche où le joueur lâche ses cartes, à partir du centre de la carte tenue.
         On renvoie une zone ("colonne", numero) ou ("fondation", couleur), ou None."""
+        if not self.sur_le_plateau(y):
+            return None
         for numero in range(len(self.partie.plateau.colonnes)):
             centre = self.x_colonne(numero) + LARGEUR_CARTE // 2
             if abs(x - centre) <= ECART_COLONNES // 2:
@@ -388,11 +393,11 @@ class EcranJeu(Ecran):
         self.jouer(self.partie.deplacer, origine, destination, nb_cartes)
 
     def double_clic(self, evenement):
-        """Avec un double-clic sur une carte, on essaie de l'envoyer sur sa fondation."""
+        """Avec un double-clic sur une carte, on essaie de l'envoyer sur sa fondation.
+        Sur la pioche, on ne fait rien : le premier clic a déjà pioché."""
         if not self.peut_jouer(evenement.y):
             return
         if self.dans_la_pioche(evenement.x, evenement.y):
-            self.jouer(self.partie.piocher)
             return
         try:
             prise = self.trouver_carte(evenement.x, evenement.y)
@@ -415,14 +420,19 @@ class EcranJeu(Ecran):
 
     # ---------- Les actions ----------
 
-    def jouer(self, action, *arguments):
+    def jouer(self, action, *arguments, auto=True):
         """On fait faire une action à la partie (piocher, déplacer, annuler...).
         C'est le seul endroit où on attrape les exceptions du jeu : comme ça, aucune
-        erreur ne fait planter le programme, le joueur voit juste un message (voir DICTIONNAIRE [D6])."""
+        erreur ne fait planter le programme, le joueur voit juste un message (voir DICTIONNAIRE [D6]).
+        Si auto est vrai et que toutes les cartes sont visibles, on termine la partie automatiquement."""
+        reussi = True
         try:
             action(*arguments)
         except SolitaireError as erreur:
             self.afficher_message(str(erreur))
+            reussi = False
+        if auto and reussi and self.partie.toutes_cartes_visibles() and not self.partie.est_gagnee():
+            self.partie.fin_automatique()
         self.dessiner_plateau()
         self.mettre_a_jour_pied()
         if self.partie.est_gagnee():
@@ -450,7 +460,35 @@ class EcranJeu(Ecran):
     def annuler(self):
         """Le bouton « Annuler » : on annule le dernier coup grâce à la Pile de coups de la partie."""
         if not self.terminee and not self.regles_ouvertes:
-            self.jouer(self.partie.annuler)
+            self.jouer(self.partie.annuler, auto=False)
+
+    def demander_indice(self):
+        """Le bouton Indice : on demande au solveur un coup possible et on l'écrit dans le pied de page."""
+        if self.terminee or self.regles_ouvertes:
+            return
+        coup = coup_conseille(self.partie)
+        if coup is None:
+            self.afficher_message("Indice : aucun coup possible.", COULEUR_LISERE)
+            return
+        if coup[0] == "piocher":
+            self.afficher_message("Indice : piocher.", COULEUR_LISERE)
+            return
+        origine, destination, nb_cartes = coup
+        if origine[0] == "talon":
+            depart = "du talon"
+        elif origine[0] == "fondation":
+            depart = "de la fondation " + origine[1]
+        else:
+            depart = "de la colonne " + str(origine[1] + 1)
+        if destination[0] == "fondation":
+            arrivee = "vers la fondation " + destination[1]
+        else:
+            arrivee = "vers la colonne " + str(destination[1] + 1)
+        if nb_cartes == 1:
+            texte = "Indice : déplacer une carte " + depart + " " + arrivee + "."
+        else:
+            texte = f"Indice : déplacer {nb_cartes} cartes {depart} {arrivee}."
+        self.afficher_message(texte, COULEUR_LISERE)
 
     def afficher_victoire(self):
         """Quand les 4 fondations sont pleines, on arrête le minuteur et on affiche un panneau de victoire."""

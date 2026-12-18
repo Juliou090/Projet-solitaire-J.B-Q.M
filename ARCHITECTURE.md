@@ -13,6 +13,8 @@ Le jeu est **jouable du début à la fin** (`py main.py`) :
 - on peut aussi redescendre la carte du dessus d'une fondation dans une colonne ;
 - clic sur la pioche = piocher 3 cartes (ou retourner le talon) ; double-clic sur une carte = l'envoyer en fondation ;
 - bouton « Annuler » (Pile de coups), bouton « ? » qui affiche les règles pendant la partie, minuteur, nombre de coups, écran de victoire ;
+- bouton « Indice » qui propose un coup possible avec le solveur, et fin automatique quand toutes les cartes sont visibles ;
+- un double-clic sur la pioche ne pioche qu'une fois, une carte lâchée hors du plateau revient à sa place, et un message prévient si aucune partie faisable n'est trouvée ;
 - les erreurs (coup interdit, carte cachée...) s'affichent en rouge en bas de l'écran.
 
 Les mots qu'on n'a pas vus en cours sont expliqués dans **DICTIONNAIRE.md** (numéros `[D1]`, `[D2]`... dans les commentaires).
@@ -61,7 +63,7 @@ Projet-solitaire-J.B-Q.M/
 | Fichier | Contenu |
 |---|---|
 | `main.py` | Une fonction `main()` qui crée la fenêtre Tkinter, la `Fenetre`, et lance `mainloop()`. Aucune variable globale. |
-| `testeur.py` | Tests avec `assert`, un groupe de tests par fonction (`tester_pile`, `tester_regles`, `tester_actions`, `tester_experimental`...). Lancement : `py testeur.py`. |
+| `testeur.py` | Tests avec `assert`, un groupe de tests par fonction (`tester_pile`, `tester_regles`, `tester_actions`, `tester_experimental`...). Lancement : `py testeur.py`. Ajout de tests pour les outils de File, la victoire, la fin automatique, un déplacement refusé et plusieurs annulations. |
 
 ### `solitaire/` : la logique
 
@@ -75,8 +77,8 @@ Projet-solitaire-J.B-Q.M/
 | `plateau.py` | Julien + Quentin | `Colonne` (Pile `cachees` + File `visibles`, `retourner_cachee()`) et `Plateau` (pioche, talon, fondations, colonnes, `distribuer()`). |
 | `regles.py` | Quentin | `verifier_pose_colonne`, `verifier_suite`, `verifier_deplacement_colonne`, `verifier_fondation` : lèvent `MouvementInvalideError` ou `CarteCacheeError`. |
 | `coups.py` | Quentin | `Coup` : retient un coup (piocher, recycler, déplacer) pour pouvoir l'annuler. |
-| `partie.py` | Julien + Quentin | `Partie(graine, nb_pioche)` (3 cartes par défaut, 1 en mode facile) : `piocher()`, `recycler_talon()`, `deplacer()` (depuis une colonne, le talon ou une fondation), `envoyer_en_fondation()`, `annuler()` (**Pile de coups**), `est_gagnee()`. |
-| `experimental.py` | Julien | `Solveur` et `est_faisable(graine)` : cherche une suite de coups gagnante en jouant puis en annulant (retour sur trace). S'arrête après 4000 positions. |
+| `partie.py` | Julien + Quentin | `Partie(graine, nb_pioche)` (3 cartes par défaut, 1 en mode facile) : `piocher()`, `recycler_talon()`, `deplacer()` (depuis une colonne, le talon ou une fondation), `envoyer_en_fondation()`, `annuler()` (**Pile de coups**), `est_gagnee()`. Ajout de `toutes_cartes_visibles()` et `fin_automatique()` pour envoyer les cartes possibles aux fondations quand toutes sont visibles. |
+| `experimental.py` | Julien | `Solveur` et `est_faisable(graine)` : cherche une suite de coups gagnante en jouant puis en annulant (retour sur trace). S'arrête après 4000 positions. Le solveur essaie aussi les retours fondation → colonne, et `coup_conseille(partie)` renvoie un coup possible pour le bouton Indice. |
 
 ### `interface/` : l'affichage
 
@@ -84,9 +86,9 @@ Projet-solitaire-J.B-Q.M/
 |---|---|
 | `parametres.py` | Constantes : taille de la fenêtre et des cartes, positions, décalages, couleurs, polices, chemins des images, liste des dos (`DOS_CARTES`), texte des règles (`TEXTE_REGLES`). |
 | `composants.py` | `rectangle_arrondi()`, `texte_ombre()`, `panneau_regles()` (utilisé dans le menu et dans le jeu), classe `Bouton` (dessiné sur le Canvas), classe `Ecran` (Canvas + fond vert, dont héritent les écrans). |
-| `fenetre.py` | `Fenetre` : charge les images, garde les options (`self.options`), change d'écran, choisit la graine de la partie (faisable si l'option est activée). |
+| `fenetre.py` | `Fenetre` : charge les images, garde les options (`self.options`), change d'écran, choisit la graine de la partie (faisable si l'option est activée). La recherche d'une partie faisable affiche sa progression et prévient si aucun essai n'aboutit. |
 | `menu.py` | `EcranMenu` (accueil), `EcranRegles` et `EcranParametres` (une ligne Oui/Non par option, et le choix du dos avec deux flèches). |
-| `ecran_jeu.py` | `EcranJeu` : dessin du plateau, zones de la souris (`dans_rectangle`, `trouver_carte`, `trouver_destination`), glisser-déposer (`appuyer`, `glisser`, `relacher`), double-clic, `jouer()` qui attrape `SolitaireError` et affiche le message, Annuler, minuteur, victoire. |
+| `ecran_jeu.py` | `EcranJeu` : dessin du plateau, zones de la souris (`dans_rectangle`, `trouver_carte`, `trouver_destination`), glisser-déposer (`appuyer`, `glisser`, `relacher`), double-clic, `jouer()` qui attrape `SolitaireError` et affiche le message, Annuler, minuteur, victoire. Ajout du bouton Indice (`demander_indice`), de la fin automatique après un coup réussi (sauf après Annuler), et du dépôt limité à la zone du plateau. |
 
 ## Qui utilise quoi
 
@@ -98,6 +100,8 @@ main.py ──> interface/fenetre.py ──> menu.py, ecran_jeu.py ──> compo
                                                                      └──> carte, structures, outils, exceptions
             interface/fenetre.py ──> solitaire/experimental.py ──> partie.py
 ```
+
+Pour le bouton Indice, `interface/ecran_jeu.py` appelle aussi `coup_conseille` dans `solitaire/experimental.py`.
 
 `solitaire/` n'importe jamais `interface/`.
 

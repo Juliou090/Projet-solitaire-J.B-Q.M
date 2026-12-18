@@ -32,6 +32,7 @@
   - [D17] `update_idletasks` : afficher tout de suite
   - [D18] `protocol("WM_DELETE_WINDOW", ...)` : la croix de la fenêtre
   - [D21] `canvas.bbox` : la place prise par un dessin
+  - [D22] `messagebox.showinfo` : afficher une fenêtre d'information
 - **Algorithmique**
   - [D20] Le retour sur trace (fichier `experimental.py`)
 
@@ -137,6 +138,8 @@ else:
   `deplacer(origine, destination, nb_cartes)` (3 arguments).
 - `**options` fait la même chose pour les arguments nommés (`fill="red", width=2...`) :
   on les transmet tels quels à Tkinter.
+- Dans `jouer`, `auto=True` placé après `*arguments` est un argument nommé : on peut le passer
+  à `False` pour ne pas relancer la fin automatique après « Annuler ».
 
 ## [D16] `super().__init__(...)` : l'héritage
 
@@ -222,6 +225,15 @@ On appelle `quitter`, qui arrête proprement le minuteur avant de fermer.
 `canvas.bbox(dessin)` renvoie le rectangle occupé par un dessin : `(gauche, haut, droite, bas)`.
 Dans le panneau des règles, un texte long passe sur plusieurs lignes : on prend son `bas`
 (l'élément numéro 3) pour écrire la rubrique suivante juste en dessous, sans chevauchement.
+
+## [D22] `messagebox.showinfo` : afficher une fenêtre d'information
+
+`messagebox.showinfo("Titre", "Texte")` ouvre une petite fenêtre avec un bouton OK.
+On l'utilise dans `fenetre.py` quand l'option « parties faisables » ne trouve aucune
+graine après 15 essais : le joueur est prévenu et une partie normale est lancée.
+
+**Pourquoi :** on ne peut pas afficher un message dans le pied de page depuis le menu,
+donc une boîte de dialogue de Tkinter fait le travail.
 
 ---
 

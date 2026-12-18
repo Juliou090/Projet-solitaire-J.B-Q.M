@@ -1,7 +1,6 @@
-# Quentin : pense à mettre ici un commentaire qui explique à quoi sert ce fichier
-# (la classe Carte : une valeur, une couleur et un état caché/visible).
-# J'ai mis l'état en privé (self.__visible) : le cahier des
-# charges demande qu'il ne soit modifiable que par une méthode, ici retourner().
+# Dans ce fichier, on décrit la classe Carte : une valeur, une couleur et un état
+# caché/visible. L'état est en privé (self.__visible) : le cahier des charges demande
+# qu'il ne soit modifiable que par une méthode, ici retourner().
 
 from .exceptions import CarteCacheeError, CarteInvalideError
 
@@ -11,11 +10,10 @@ NOMS_VALEURS = {1: "As", 11: "Valet", 12: "Dame", 13: "Roi"}
 
 
 class Carte:
-    # Quentin : pense à mettre une docstring ici pour expliquer cette classe.
+    """Une carte du jeu : une valeur, une couleur et un état caché ou visible."""
 
     def __init__(self, valeur, couleur):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
-        # J'ai ajouté ces deux vérifications pour qu'on ne puisse pas créer une carte impossible.
+        """On crée une carte face cachée, après avoir vérifié la valeur et la couleur."""
         if valeur not in range(1, 14):
             raise CarteInvalideError(f"Valeur de carte impossible : {valeur}.")
         if couleur not in COULEURS:
@@ -25,19 +23,19 @@ class Carte:
         self.__visible = False
 
     def est_visible(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On indique si la carte est face visible."""
         return self.__visible
 
     def retourner(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On retourne la carte : de cachée à visible, ou l'inverse."""
         self.__visible = not self.__visible
 
     def est_rouge(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On indique si la carte est rouge (coeur ou carreau)."""
         return self.couleur in COULEURS_ROUGES
 
     def nom(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On renvoie le nom de la carte, si elle est visible."""
         if not self.__visible:
             raise CarteCacheeError("Cette carte est face cachée.")
         valeur = NOMS_VALEURS.get(self.valeur, str(self.valeur))

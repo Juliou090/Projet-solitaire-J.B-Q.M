@@ -32,6 +32,44 @@ class Partie:
                 return False
         return True
 
+    def toutes_cartes_visibles(self):
+        """On regarde si aucune carte n'est cachée : la pioche est vide et les colonnes
+        n'ont plus de cartes cachées."""
+        if not self.plateau.pioche.est_vide():
+            return False
+        for colonne in self.plateau.colonnes:
+            if colonne.nb_cachees() != 0:
+                return False
+        return True
+
+    def fin_automatique(self):
+        """Quand toutes les cartes sont visibles, on envoie automatiquement celles qui
+        peuvent aller sur leur fondation. On renvoie le nombre de cartes envoyées."""
+        if not self.toutes_cartes_visibles():
+            return 0
+        nb_envoyees = 0
+        while not self.est_gagnee():
+            coup = self._coup_vers_fondation()
+            if coup is None:
+                break
+            self.envoyer_en_fondation(coup[0], coup[1])
+            nb_envoyees = nb_envoyees + 1
+        return nb_envoyees
+
+    def _coup_vers_fondation(self):
+        """On cherche la première carte visible qui peut aller sur sa fondation."""
+        for numero in range(len(self.plateau.colonnes)):
+            colonne = self.plateau.colonnes[numero]
+            if not colonne.visibles.est_vide():
+                carte = dernier(colonne.visibles)
+                if carte.valeur == self.plateau.fondations[carte.couleur].taille() + 1:
+                    return ("colonne", numero), carte.couleur
+        if not self.plateau.talon.est_vide():
+            carte = dernier(self.plateau.talon)
+            if carte.valeur == self.plateau.fondations[carte.couleur].taille() + 1:
+                return ("talon",), carte.couleur
+        return None
+
     def piocher(self):
         """Pioche trois cartes, ou retourne le talon si la pioche est vide."""
         if self.plateau.pioche.est_vide():
@@ -40,7 +78,7 @@ class Partie:
             self.recycler_talon()
             return
         nb_cartes = 0
-        # Quentin : j'ai remplacé le 3 par self.nb_pioche, pour le mode « 1 carte ».
+        # On utilise self.nb_pioche pour gérer le mode « 1 carte ».
         while nb_cartes < self.nb_pioche and not self.plateau.pioche.est_vide():
             carte = self.plateau.pioche.depiler()
             if not carte.est_visible():
@@ -50,7 +88,7 @@ class Partie:
         self.enregistrer_coup(Coup("piocher", nb_cartes=nb_cartes))
 
     def recycler_talon(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On retourne le talon dans la pioche, face cachée."""
         if not self.plateau.pioche.est_vide():
             raise MouvementInvalideError("La pioche n'est pas vide.")
         if self.plateau.talon.est_vide():
@@ -65,13 +103,12 @@ class Partie:
 
     def deplacer(self, origine, destination, nb_cartes=1):
         """Déplace des cartes vers une colonne ou une fondation."""
-        # Quentin : j'ai ajouté la fondation comme origine possible (voir plus bas).
         if nb_cartes < 1:
             raise MouvementInvalideError("Il faut déplacer au moins une carte.")
         if origine[0] not in ("colonne", "talon", "fondation"):
             raise MouvementInvalideError("Origine interdite.")
-        # J'ai ajouté le cas de la fondation : on peut redescendre la carte du dessus
-        # d'une fondation dans une colonne (une seule carte, et seulement vers une colonne).
+        # On peut aussi redescendre une carte d'une fondation dans une colonne
+        # (une seule carte, et seulement vers une colonne).
         if origine[0] == "fondation" and (nb_cartes != 1 or destination[0] != "colonne"):
             raise MouvementInvalideError("Une carte de fondation ne peut aller que dans une colonne.")
         if destination[0] not in ("colonne", "fondation"):
@@ -120,7 +157,7 @@ class Partie:
         self.nb_coups = self.nb_coups - 1
 
     def _file_zone(self, zone):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On renvoie la File de la zone demandée (colonne, fondation ou talon)."""
         if zone[0] == "colonne":
             return self.plateau.colonnes[zone[1]].visibles
         if zone[0] == "fondation":

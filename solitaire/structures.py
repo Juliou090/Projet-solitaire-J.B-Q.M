@@ -1,8 +1,7 @@
-# Quentin : pense à mettre ici un commentaire qui explique à quoi sert ce fichier
-# (les classes Pile et File du TD, utilisées pour toutes les zones de cartes).
-# J'ai juste mis la liste interne en privé (avec deux _ devant)
-# pour qu'aucune autre classe ne puisse y toucher, comme le demande le cahier des charges,
-# et j'ai ajouté taille(), qui fait partie des méthodes vues en cours.
+# Dans ce fichier, on range les classes Pile et File du TD, utilisées pour toutes
+# les zones de cartes du plateau. La liste interne est en privé (deux _ devant)
+# pour qu'aucune autre classe ne puisse y toucher, comme le demande le cahier des charges.
+# On a ajouté taille(), qui fait partie des méthodes vues en cours.
 
 from .exceptions import FileVideError, PileVideError
 
@@ -11,15 +10,15 @@ class Pile:
     """Classe Pile classique utilisée en classe."""
 
     def __init__(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On crée une pile vide."""
         self.__contenu = []
 
     def est_vide(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On regarde si la pile est vide."""
         return len(self.__contenu) == 0
 
     def sommet(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On renvoie le sommet de la pile sans le retirer."""
         if self.est_vide():
             raise PileVideError("La pile est vide.")
         return self.__contenu[-1]
@@ -29,11 +28,11 @@ class Pile:
         return len(self.__contenu)
 
     def empiler(self, element):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On ajoute un élément au sommet de la pile."""
         self.__contenu.append(element)
 
     def depiler(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On retire et renvoie le sommet de la pile."""
         if self.est_vide():
             raise PileVideError("La pile est vide.")
         return self.__contenu.pop()
@@ -43,15 +42,15 @@ class File:
     """Classe File classique utilisée en classe."""
 
     def __init__(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On crée une file vide."""
         self.__contenu = []
 
     def est_vide(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On regarde si la file est vide."""
         return len(self.__contenu) == 0
 
     def tete(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On renvoie la tête de la file sans la retirer."""
         if self.est_vide():
             raise FileVideError("La file est vide.")
         return self.__contenu[0]
@@ -61,11 +60,11 @@ class File:
         return len(self.__contenu)
 
     def enfiler(self, element):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On ajoute un élément à la fin de la file."""
         self.__contenu.append(element)
 
     def defiler(self):
-        # Quentin : pense à mettre une docstring ici pour expliquer cette fonction.
+        """On retire et renvoie la tête de la file."""
         if self.est_vide():
             raise FileVideError("La file est vide.")
         return self.__contenu.pop(0)

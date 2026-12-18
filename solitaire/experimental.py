@@ -146,6 +146,15 @@ class Solveur:
                 if self.va_sur_colonne(carte, plateau.colonnes[autre]):
                     coups.enfiler((("talon",), ("colonne", autre), 1))
 
+        for couleur in COULEURS:
+            fondation = plateau.fondations[couleur]
+            if fondation.est_vide():
+                continue
+            carte = dernier(fondation)
+            for autre in range(len(plateau.colonnes)):
+                if self.va_sur_colonne(carte, plateau.colonnes[autre]):
+                    coups.enfiler((("fondation", couleur), ("colonne", autre), 1))
+
         if not plateau.pioche.est_vide() or not plateau.talon.est_vide():
             coups.enfiler(("piocher",))
         return coups
@@ -190,3 +199,12 @@ def est_faisable(graine, nb_pioche=3, limite=LIMITE_POSITIONS):
     On travaille sur une partie à part, pour ne pas toucher à celle du joueur."""
     solveur = Solveur(Partie(graine, nb_pioche), limite)
     return solveur.chercher()
+
+
+def coup_conseille(partie):
+    """On renvoie un coup possible pour la partie, ou None s'il n'y en a pas.
+    On utilise la même liste de coups que le solveur."""
+    coups = Solveur(partie).coups_possibles()
+    if coups.est_vide():
+        return None
+    return coups.defiler()

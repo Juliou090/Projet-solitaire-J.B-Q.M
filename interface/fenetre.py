@@ -4,6 +4,7 @@
 
 import random
 import tkinter as tk
+from tkinter import messagebox
 
 from solitaire.carte import COULEURS, Carte
 from solitaire.experimental import est_faisable
@@ -99,13 +100,18 @@ class Fenetre:
         graine = random.randrange(1000000)
         if not self.options["faisable"]:
             return graine
-        self.ecran.canvas.create_text(LARGEUR // 2, HAUTEUR // 2, font=POLICE_BOUTON, fill=COULEUR_TEXTE,
-                                      text="Recherche d'une partie faisable...")
-        self.racine.update_idletasks()  # on affiche le message tout de suite (voir DICTIONNAIRE [D17])
-        for _ in range(ESSAIS_PARTIE_FAISABLE):
+        message = self.ecran.canvas.create_text(LARGEUR // 2, HAUTEUR // 2, font=POLICE_BOUTON,
+                                                fill=COULEUR_TEXTE, text="Recherche d'une partie faisable...")
+        for essai in range(1, ESSAIS_PARTIE_FAISABLE + 1):
+            self.ecran.canvas.itemconfigure(
+                message, text=f"Recherche d'une partie faisable... ({essai}/{ESSAIS_PARTIE_FAISABLE})")
+            self.racine.update_idletasks()  # on affiche le message à chaque essai (voir DICTIONNAIRE [D17])
             if est_faisable(graine, self.options["pioche"]):
                 return graine
             graine = random.randrange(1000000)
+        messagebox.showinfo("Parties faisables",  # voir DICTIONNAIRE [D22]
+                            "Aucune partie faisable n'a été trouvée après plusieurs essais.\n"
+                            "Une partie normale va être lancée.")
         return graine
 
     def lancer_partie(self):
