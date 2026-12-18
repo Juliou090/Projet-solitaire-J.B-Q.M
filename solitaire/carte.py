@@ -1,6 +1,6 @@
 # Quentin : pense à mettre ici un commentaire qui explique à quoi sert ce fichier
 # (la classe Carte : une valeur, une couleur et un état caché/visible).
-# J'ai mis l'état en privé (self.__visible, voir DICTIONNAIRE [D3]) : le cahier des
+# J'ai mis l'état en privé (self.__visible) : le cahier des
 # charges demande qu'il ne soit modifiable que par une méthode, ici retourner().
 
 from .exceptions import CarteCacheeError, CarteInvalideError

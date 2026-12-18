@@ -1,6 +1,6 @@
 # Quentin : pense à mettre ici un commentaire qui explique à quoi sert ce fichier
 # (les classes Pile et File du TD, utilisées pour toutes les zones de cartes).
-# J'ai juste mis la liste interne en privé (avec deux _ devant, voir DICTIONNAIRE [D3])
+# J'ai juste mis la liste interne en privé (avec deux _ devant)
 # pour qu'aucune autre classe ne puisse y toucher, comme le demande le cahier des charges,
 # et j'ai ajouté taille(), qui fait partie des méthodes vues en cours.
 

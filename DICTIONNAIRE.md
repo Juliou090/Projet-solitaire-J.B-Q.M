@@ -14,7 +14,6 @@
 - **Python**
   - [D1] `Path(__file__)` : trouver les images sur n'importe quel PC
   - [D2] `if __name__ == "__main__":`
-  - [D3] Les attributs privés `self.__visible`, `self.__contenu`
   - [D4] `dictionnaire.get(cle, valeur_par_defaut)`
   - [D5] `__repr__` : comment un objet s'affiche
   - [D6] `try / except ... as erreur` et `raise`
@@ -60,19 +59,6 @@ Comme ça, il marche partout, quel que soit l'endroit où le dossier est copié.
 
 Python met `__name__` à `"__main__"` seulement pour le fichier qu'on lance (`py main.py`).
 Si un autre fichier fait `import main`, le jeu ne se lance pas tout seul.
-
-## [D3] Les attributs privés `self.__visible`, `self.__contenu`
-
-Un attribut qui commence par **deux** `_` ne peut pas être utilisé depuis l'extérieur de la classe :
-
-```python
-c = Carte(5, "coeur")
-c.__visible        # erreur : AttributeError
-c.retourner()      # la seule façon de changer l'état
-```
-
-**Pourquoi :** le cahier des charges demande que l'état d'une carte soit **privé**, et
-qu'aucune autre classe ne touche à la liste interne d'une Pile ou d'une File.
 
 ## [D4] `dictionnaire.get(cle, valeur_par_defaut)`
 
